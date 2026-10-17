@@ -1,6 +1,13 @@
 # build output
 dist/
 
+# sonarqube
+.scannerwork/
+.env.sonar
+
+# test coverage
+coverage/
+
 # generated types
 .astro/
 

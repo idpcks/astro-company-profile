@@ -21,6 +21,8 @@
  *  - Backend di domain/subdomain terpisah → set `PUBLIC_API_URL` (absolute).
  */
 
+import { stripTrailingSlashes } from './url';
+
 /** Versi API internal — naikkan saat ada breaking change. */
 const API_VERSION = 'v1';
 /** Path dasar API, relatif ke origin subdomain (TANPA base path frontend). */
@@ -59,7 +61,7 @@ export const API_ENDPOINTS = {
  */
 export function resolveApiUrl(path: string): string {
   const base = import.meta.env.PUBLIC_API_URL;
-  return base ? `${base.replace(/\/+$/, '')}${path}` : path;
+  return base ? `${stripTrailingSlashes(base)}${path}` : path;
 }
 
 /**

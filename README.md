@@ -36,12 +36,27 @@ untuk fetch build-time).
 | `bun dev` | Jalankan dev server di `localhost:4321` |
 | `bun build` | Build produksi ke `./dist/` |
 | `bun preview` | Pratinjau hasil build secara lokal |
+| `bun test` | Unit test (`tests/`, runner bawaan Bun) |
+| `bun test:coverage` | Unit test + `coverage/lcov.info` untuk SonarQube |
 | `bun check` | Lint + format-check + `astro check` (gabungan) |
 | `bun lint` | ESLint |
 | `bun format` | Prettier (tulis ulang) |
 | `bun typecheck` | TypeScript `tsc --noEmit` |
 | `bun check:astro` | `astro check` |
 | `bun astro ...` | CLI Astro lainnya (mis. `astro add`) |
+
+## Kualitas Kode
+
+- **Unit test** — `bun test` (berkas di `tests/`), coverage via
+  `bun test:coverage` → `coverage/lcov.info`.
+- **SonarQube** — konfigurasi di `sonar-project.properties`; token lokal
+  disimpan di `.env.sonar` (git-ignored, contoh di `.env.sonar.example`).
+  Jalankan `sonar-scanner` (atau buka scanner CLI) dari root project;
+  file `.astro` tidak dianalisis karena tidak ada parser resminya.
+- **CI** — `.github/workflows/ci.yml` menjalankan lint, format-check,
+  `astro check`, typecheck, test + coverage, dan build. Langkah scan
+  SonarQube aktif bila secret `SONAR_TOKEN` dan `SONAR_HOST_URL` diisi dan
+  server-nya dapat dijangkau runner.
 
 ## Struktur Ringkas
 

@@ -1,0 +1,14 @@
+# Normalisasi line ending: simpan & checkout sebagai LF di semua OS.
+# Tanpa ini, checkout Windows memakai CRLF dan `prettier --check`
+# (endOfLine: lf) gagal di puluhan file.
+* text=auto eol=lf
+
+# Biner: jangan disentuh normalisasi teks.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.zip binary

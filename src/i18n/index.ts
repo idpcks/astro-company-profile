@@ -15,6 +15,7 @@
  *            <link rel="alternate" hreflang> di BaseLayout (SEO).
  */
 import { ui as dictionary, type UiKeys } from './ui';
+import { stripTrailingSlashes } from '@/lib/url';
 
 /** Re-export kamus & tipenya agar konsumen cukup impor dari `index`. */
 export { dictionary as ui };
@@ -37,7 +38,7 @@ export const defaultLang: Lang = 'id';
  * Di deploy root / subdomain (base '/'), `basePath` = '' → tak ada
  * perubahan perilaku.
  */
-export const basePath = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
+export const basePath = stripTrailingSlashes(import.meta.env.BASE_URL ?? '/');
 
 /** Lepas prefix base dari sebuah pathname (defensif — aman dipanggil
  *  meski path tidak berprefix / base kosong). */
