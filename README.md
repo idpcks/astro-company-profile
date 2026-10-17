@@ -51,8 +51,9 @@ untuk fetch build-time).
   `bun test:coverage` → `coverage/lcov.info`.
 - **SonarQube** — konfigurasi di `sonar-project.properties`; token lokal
   disimpan di `.env.sonar` (git-ignored, contoh di `.env.sonar.example`).
-  Jalankan `sonar-scanner` (atau buka scanner CLI) dari root project;
-  file `.astro` tidak dianalisis karena tidak ada parser resminya.
+  URL server tidak di-hardcode: isi `SONAR_HOST_URL` di `.env.sonar`, lalu
+  `set -a; . ./.env.sonar; set +a; sonar-scanner` dari root project.
+  File `.astro` tidak dianalisis karena tidak ada parser resminya.
 - **CI** — `.github/workflows/ci.yml` menjalankan lint, format-check,
   `astro check`, typecheck, test + coverage, dan build. Langkah scan
   SonarQube aktif bila secret `SONAR_TOKEN` dan `SONAR_HOST_URL` diisi dan
