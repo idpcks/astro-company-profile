@@ -3,7 +3,6 @@ title: 'Protecting Your Heart with Everyday Habits'
 description: 'Small habits repeated daily decide your heart health. Start with these five.'
 pubDate: 2026-06-15
 author: 'dr. Sinta Maharani, Sp.JP'
-image: 'https://picsum.photos/id/1031/1200/630'
 tags: ['Heart', 'Lifestyle']
 ---
 

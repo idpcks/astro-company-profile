@@ -54,10 +54,9 @@ untuk fetch build-time).
   URL server tidak di-hardcode: isi `SONAR_HOST_URL` di `.env.sonar`, lalu
   `set -a; . ./.env.sonar; set +a; sonar-scanner` dari root project.
   File `.astro` tidak dianalisis karena tidak ada parser resminya.
-- **CI** — `.github/workflows/ci.yml` menjalankan lint, format-check,
-  `astro check`, typecheck, test + coverage, dan build. Langkah scan
-  SonarQube aktif bila secret `SONAR_TOKEN` dan `SONAR_HOST_URL` diisi dan
-  server-nya dapat dijangkau runner.
+- **CI** — belum ada workflow CI di repo (`.github/` tidak ada). Jalankan
+  `bun run check`, `bun test`, dan `bun run build` secara lokal sebelum
+  merge. Langkah scan SonarQube dijalankan manual dari mesin development.
 
 ## Struktur Ringkas
 

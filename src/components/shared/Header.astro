@@ -473,6 +473,20 @@ const emergencyTel = SITE.emergencyPhone.replace(/\s/g, '');
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
 
+      // Klik di luar nav/menu menutup panel mobile & dropdown yang terbuka.
+      if (!target.closest('[data-site-nav]') && !target.closest('[data-menu-toggle]')) {
+        const openNav = document.querySelector('[data-site-nav].is-open');
+        const openItems = document.querySelectorAll('.site-nav__item.is-open');
+        if (openNav || openItems.length > 0) {
+          openNav?.classList.remove('is-open');
+          document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false');
+          openItems.forEach((item) => {
+            item.classList.remove('is-open');
+            item.querySelector('[data-nav-parent]')?.setAttribute('aria-expanded', 'false');
+          });
+        }
+      }
+
       const menuToggle = target.closest('[data-menu-toggle]');
       if (menuToggle) {
         const nav = document.querySelector('[data-site-nav]');
@@ -499,6 +513,24 @@ const emergencyTel = SITE.emergencyPhone.replace(/\s/g, '');
         const isOpen = item.classList.toggle('is-open');
         parent.setAttribute('aria-expanded', String(isOpen));
       }
+    });
+
+    // Escape menutup menu mobile / dropdown yang sedang terbuka, lalu
+    // mengembalikan fokus ke tombol menu bila menu mobile tertutup.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const nav = document.querySelector('[data-site-nav]');
+      const menuToggle = document.querySelector('[data-menu-toggle]');
+      const openItems = document.querySelectorAll('.site-nav__item.is-open');
+      const wasOpen = nav?.classList.contains('is-open') ?? false;
+      if (!wasOpen && openItems.length === 0) return;
+      nav?.classList.remove('is-open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      openItems.forEach((item) => {
+        item.classList.remove('is-open');
+        item.querySelector('[data-nav-parent]')?.setAttribute('aria-expanded', 'false');
+      });
+      if (wasOpen && menuToggle instanceof HTMLElement) menuToggle.focus();
     });
   }
 </script>

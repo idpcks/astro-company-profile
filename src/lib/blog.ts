@@ -18,7 +18,8 @@
  * memanggil getCollection('blog') langsung lagi.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { languages, defaultLang, type Lang } from '@/i18n';
+import { languages, defaultLang, localePath, type Lang } from '@/i18n';
+import { blogCoverFor } from '@/data/blogCovers';
 import { blogPath } from '@/lib/routes';
 
 /** Locale yang tersedia untuk satu slug (diurutkan: id, en). */
@@ -32,7 +33,10 @@ export interface NormalizedPost {
   locale: Lang;
   /** Lokale yang tersedia untuk slug ini. */
   availableLocales: AvailableLocales;
-  /** Path URL sesuai locale (tanpa prefix utk id, /en/... utk en). */
+  /**
+   * Path URL sesuai locale KONTEN — sudah termasuk base path deploy
+   * (dibangun lewat localePath, mis. '/rs/blog/slug' atau '/rs/en/blog/slug').
+   */
   url: string;
   /** True bila konten yang dirender BUKAN bahasa halaman (fallback). */
   isFallback: boolean;
@@ -86,7 +90,8 @@ export async function getAllPosts(): Promise<NormalizedPost[]> {
       pubDate: entry.data.pubDate,
       updatedDate: entry.data.updatedDate,
       author: entry.data.author,
-      image: entry.data.image,
+      // Cover lokal per slug dipakai bila frontmatter tidak mengisi image.
+      image: entry.data.image ?? blogCoverFor(slug),
       tags: entry.data.tags,
     };
   });
@@ -113,7 +118,7 @@ export async function getPostBySlug(slug: string, lang: Lang): Promise<Normalize
   // URL detail TIDAK dibuat untuk fallback di locale prefix — kalau
   // tidak ada versi en, /en/blog/<slug> tidak boleh ter-generate.
   if (!chosen.isFallback) {
-    chosen.url = lang === defaultLang ? blogPath(slug) : `/${lang}${blogPath(slug)}`;
+    chosen.url = localePath(blogPath(slug), lang);
   }
   return chosen;
 }
@@ -146,12 +151,11 @@ export async function getPostsForListing(lang: Lang): Promise<NormalizedPost[]> 
     const exact = versions.find((p) => p.locale === lang);
     const chosen = exact ?? versions.find((p) => p.locale === defaultLang) ?? versions[0];
     chosen.isFallback = chosen.locale !== lang;
-    chosen.url =
-      lang === defaultLang
-        ? blogPath(slug)
-        : chosen.isFallback
-          ? blogPath(slug) // fallback → tunjuk halaman versi id
-          : `/${lang}${blogPath(slug)}`;
+    // URL selalu menunjuk halaman yang BENAR-BENAR ter-generate:
+    // locale konten (chosen.locale). Fallback id di listing EN → halaman
+    // id (/blog/slug); artikel hanya-EN di listing id → halaman EN.
+    // localePath ikut menambahkan base path deploy.
+    chosen.url = localePath(blogPath(slug), chosen.locale);
     listing.push(chosen);
   }
 

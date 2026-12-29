@@ -8,6 +8,15 @@ import type { SocialLink } from '@/types';
  * Semua komponen WAJIB import dari sini — tidak boleh hardcode ulang.
  * Ganti nilai placeholder dengan data RS yang sebenarnya.
  */
+/** Bagian alamat terstruktur — dipakai LocalBusiness JSON-LD (schema.org). */
+const ADDRESS_PARTS = {
+  streetAddress: 'Jl. Semang Raya No. 1, Kotabumi, Kec. Purwakarta',
+  addressLocality: 'Cilegon',
+  addressRegion: 'Banten',
+  postalCode: '42435',
+  addressCountry: 'ID',
+} as const;
+
 export const SITE = {
   /** Nama brand — tampil di Header, Footer, <title>, meta Open Graph */
   name: 'RS Krakatau Medika',
@@ -27,12 +36,20 @@ export const SITE = {
   phone: '(0254) 396333',
   /** Hotline IGD — tampil di banner darurat & Header */
   emergencyPhone: '(0254) 396333',
-  address: 'Jl. Semang Raya No. 1, Kotabumi, Kec. Purwakarta, Kota Cilegon, Banten 42435',
+  /** Alamat tampilan — dirakit dari ADDRESS_PARTS agar tidak duplikat. */
+  address: `${ADDRESS_PARTS.streetAddress}, Kota ${ADDRESS_PARTS.addressLocality}, ${ADDRESS_PARTS.addressRegion} ${ADDRESS_PARTS.postalCode}`,
+  /** Bagian alamat terstruktur — sumber LocalBusiness JSON-LD. */
+  addressParts: ADDRESS_PARTS,
   /** Jam operasional ringkas — per locale */
   hours: {
     id: 'Poliklinik: Senin–Minggu 08.00–23.00 WIB · IGD: 24 jam',
     en: 'Outpatient clinics: Mon–Sun 08.00–23.00 WIB · ER: 24/7',
   },
+  /** Jam operasional terstruktur — sumber LocalBusiness JSON-LD. */
+  openingHours: [
+    { name: 'Poliklinik', opens: '08:00', closes: '23:00' },
+    { name: 'IGD', opens: '00:00', closes: '23:59' },
+  ],
   /** Koordinat RS — dipakai JSON-LD LocalBusiness (lihat map resmi). */
   geo: {
     lat: -5.9885656,

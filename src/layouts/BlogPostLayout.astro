@@ -4,11 +4,11 @@
  *
  * HUBUNGAN LAYOUT: membungkus BaseLayout, bukan menggantikannya.
  *
- * I18N: artikel saat ini ditulis dalam Bahasa Indonesia. Halaman
- * detail hanya dibuat di root (/blog/[slug]); kalau nanti artikel
- * punya versi en, halaman [lang] tinggal mengirim lang="en".
- * Untuk pengunjung /en, notice berbahasa Inggris dijelaskan lewat
- * slot "notice" — pola slot: konten opsional dari pemanggil.
+ * I18N: artikel bilingual (file .md = id, .en.md = en). Halaman detail
+ * hanya di-generate untuk locale yang benar-benar punya terjemahan:
+ * /blog/[slug] (id) dan /en/blog/[slug] (en) — masing-masing memanggil
+ * layout ini dengan lang sesuai URL. Notice bahasa (slot "notice") tetap
+ * tersedia untuk konten opsional dari pemanggil.
  *
  * KONTEN MARKDOWN: <slot /> diisi <Content />; tipografinya via
  * :global() karena elemen hasil Markdown tidak punya scope Astro.
@@ -25,7 +25,7 @@ import ShareButtons from '@/components/ui/ShareButtons.astro';
 import SiteImage from '@/components/ui/SiteImage.astro';
 import { getOtherAvailableLocales, type NormalizedPost } from '@/lib/blog';
 import { ROUTES, blogPath } from '@/lib/routes';
-import { basePath, languages, localePath, tFactory, type Lang } from '@/i18n';
+import { languages, localePath, localeTags, tFactory, type Lang } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 interface Props {
@@ -61,7 +61,7 @@ const breadcrumb = {
       '@type': 'ListItem',
       position: 1,
       name: lang === 'en' ? 'Home' : 'Beranda',
-      item: new URL(basePath, Astro.site).href,
+      item: new URL(localePath(ROUTES.home, lang), Astro.site).href,
     },
     {
       '@type': 'ListItem',
@@ -162,7 +162,7 @@ const breadcrumb = {
             {otherLocales.map((loc, i) => (
               <>
                 {i > 0 && ', '}
-                <a href={localePath(blogPath(post.slug), loc)} hreflang={loc}>
+                <a href={localePath(blogPath(post.slug), loc)} hreflang={localeTags[loc]}>
                   {languages[loc]}
                 </a>
               </>

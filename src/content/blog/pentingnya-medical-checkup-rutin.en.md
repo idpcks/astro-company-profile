@@ -3,7 +3,6 @@ title: 'Why Routine Medical Checkups Matter, Even When You Feel Healthy'
 description: 'Medical checkups matter at every age, even when you feel healthy. Here is the screening recommended for your age and risk factors.'
 pubDate: 2026-07-03
 author: 'dr. Raditya Nugraha'
-image: 'https://picsum.photos/id/1040/1200/630'
 tags: ['Medical Checkup', 'Prevention']
 ---
 

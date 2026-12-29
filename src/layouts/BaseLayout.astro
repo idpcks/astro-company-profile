@@ -17,8 +17,18 @@ import LoadingIndicator from 'astro-loading-indicator/component';
 import WebVitals from '@/components/ui/WebVitals.astro';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { alternatePath, basePath, languages, localePath, tFactory, type Lang } from '@/i18n';
-import { SITE, SOCIAL_LINKS } from '@/data/site';
+import {
+  alternatePath,
+  basePath,
+  defaultLang,
+  languages,
+  localePath,
+  localeTags,
+  tFactory,
+  type Lang,
+} from '@/i18n';
+import { buildLocalBusiness } from '@/lib/schema';
+import { SITE } from '@/data/site';
 import imgCompanyBuilding from '@/assets/images/img_companybuilding.webp';
 import '@/styles/global.css';
 
@@ -107,52 +117,35 @@ if (typeof source === 'string') {
   shareImageURL = new URL(src, Astro.site);
 }
 
-// URL dasar organisasi untuk JSON-LD LocalBusiness
-const orgURL = new URL(basePath, Astro.site);
-const phoneIntl = `+62${SITE.phone.replace(/\D/g, '').replace(/^0/, '')}`;
+// Structured Data (Schema.org) — LocalBusiness untuk RSKM. Seluruh data
+// organisasi tetap (alamat, jam, kontak, geo) datang dari SITE (SOT) via
+// builder di src/lib/schema.ts — tidak ada alamat/jam hardcode di sini.
+const orgURL = new URL(`${basePath}/`, Astro.site).href;
+const localBusiness = buildLocalBusiness(lang, shareImageURL.href, orgURL);
 
-// Structured Data (Schema.org) — LocalBusiness untuk RSKM.
-const localBusiness: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': ['Hospital', 'MedicalOrganization'],
-  name: SITE.name,
-  image: shareImageURL.href,
-  url: orgURL.href,
-  telephone: phoneIntl,
-  email: SITE.email,
-  priceRange: '$$',
-  description: metaDescription,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Jl. Semang Raya No. 1, Kotabumi, Kec. Purwakarta',
-    addressLocality: 'Cilegon',
-    addressRegion: 'Banten',
-    postalCode: '42435',
-    addressCountry: 'ID',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: SITE.geo.lat,
-    longitude: SITE.geo.lng,
-  },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      name: 'Poliklinik',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '08:00',
-      closes: '23:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      name: 'IGD',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '00:00',
-      closes: '23:59',
-    },
-  ],
-  sameAs: SOCIAL_LINKS.map((link) => link.href),
-};
+// hreflang: tag BCP 47 disamakan dengan sitemap (localeTags). Artikel
+// memakai daftar alternates eksplisit (terjemahan yang benar-benar ada);
+// halaman lain memakai padanan otomatis dari pathname.
+const hreflangLinks = noindex
+  ? []
+  : alternates
+    ? alternates.map(({ path, lang: altLang }) => ({
+        hreflang: localeTags[altLang],
+        href: new URL(localePath(path, altLang), Astro.site).href,
+      }))
+    : Object.entries(languages).map(([code]) => ({
+        hreflang: localeTags[code as Lang],
+        href: new URL(alternatePath(Astro.url.pathname, code as Lang), Astro.site).href,
+      }));
+
+// x-default: untuk artikel → versi locale default bila ada di alternates,
+// kalau tidak (artikel hanya-EN) → alternates pertama. Halaman biasa → id.
+const xDefaultAlternate = alternates
+  ? (alternates.find((a) => a.lang === defaultLang) ?? alternates[0])
+  : undefined;
+const xDefaultHref = xDefaultAlternate
+  ? new URL(localePath(xDefaultAlternate.path, xDefaultAlternate.lang), Astro.site).href
+  : new URL(alternatePath(Astro.url.pathname, defaultLang), Astro.site).href;
 ---
 
 <!doctype html>
@@ -195,31 +188,11 @@ const localBusiness: Record<string, unknown> = {
 		     belum tentu ada, dan hreflang pada halaman tak-terindeks tak perlu. -->
     {
       !noindex &&
-        (alternates
-          ? alternates.map(({ path, lang: altLang }) => (
-              <link
-                rel="alternate"
-                hreflang={altLang}
-                href={new URL(localePath(path, altLang), Astro.site)}
-              />
-            ))
-          : Object.entries(languages).map(([code]) => (
-              <link
-                rel="alternate"
-                hreflang={code}
-                href={new URL(alternatePath(Astro.url.pathname, code as Lang), Astro.site)}
-              />
-            )))
+        hreflangLinks.map((link) => (
+          <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+        ))
     }
-    {
-      !noindex && !alternates && (
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={new URL(alternatePath(Astro.url.pathname, 'id'), Astro.site)}
-        />
-      )
-    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={xDefaultHref} />}
 
     <!-- ClientRouter = navigasi antar-halaman ala SPA (View Transitions);
 		     wajib ada supaya event astro:before-preparation / astro:before-swap

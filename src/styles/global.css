@@ -144,6 +144,14 @@ html.js [data-reveal].is-revealed {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
+  }
+
   html.js [data-reveal]:not(.is-revealed) {
     opacity: 1;
     transform: none;

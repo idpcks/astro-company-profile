@@ -196,8 +196,10 @@ const t = tFactory(lang);
   }
 
   function animateThemeReveal(x: number, y: number) {
-    // Fallback browser tanpa View Transition API: ganti tema langsung.
-    if (typeof document.startViewTransition !== 'function') {
+    // Fallback: tanpa View Transition API, atau pengguna minta kurangi
+    // gerakan (prefers-reduced-motion) → ganti tema langsung tanpa animasi.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof document.startViewTransition !== 'function') {
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
       return;
     }

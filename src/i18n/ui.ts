@@ -30,7 +30,6 @@ const messages = {
   'page.title.sejarah': { id: 'Sejarah', en: 'History' },
   'page.title.visiMisi': { id: 'Visi & Misi', en: 'Vision & Mission' },
   'page.title.kmNews': { id: 'KM News', en: 'KM News' },
-  'page.title.lelangPengadaan': { id: 'Lelang Pengadaan', en: 'Tender & Procurement' },
   'page.title.laporanKeuangan': { id: 'Laporan Keuangan', en: 'Financial Reports' },
   'page.title.karir': { id: 'Karir', en: 'Careers' },
   'page.title.strukturOrganisasi': { id: 'Struktur Organisasi', en: 'Organizational Structure' },
@@ -94,10 +93,6 @@ const messages = {
   'page.description.kmNews': {
     id: 'Kabar dan berita terbaru RS Krakatau Medika.',
     en: 'Latest news and updates from RS Krakatau Medika.',
-  },
-  'page.description.lelangPengadaan': {
-    id: 'Informasi lelang dan pengadaan barang/jasa di lingkungan RS Krakatau Medika.',
-    en: 'Tender and procurement announcements at RS Krakatau Medika.',
   },
   'page.description.laporanKeuangan': {
     id: 'Laporan keuangan dan dokumen publik RS Krakatau Medika yang transparan dan akuntabel.',
@@ -277,7 +272,6 @@ const messages = {
   'pagehero.eyebrow.profil': { id: 'Profil', en: 'Profile' },
   'pagehero.eyebrow.visiMisi': { id: 'Visi & Misi', en: 'Vision & Mission' },
   'pagehero.eyebrow.kmNews': { id: 'Berita', en: 'News' },
-  'pagehero.eyebrow.lelangPengadaan': { id: 'Pengadaan', en: 'Procurement' },
   'pagehero.eyebrow.laporanKeuangan': { id: 'Keuangan', en: 'Finance' },
   'pagehero.eyebrow.karir': { id: 'Karir', en: 'Careers' },
   'pagehero.eyebrow.faq': { id: 'Bantuan & FAQ', en: 'Help & FAQ' },
@@ -292,7 +286,6 @@ const messages = {
     id: 'Kami sedang mengumpulkan dan mengkurasi foto fasilitas serta kegiatan rumah sakit. Konten galeri akan tersedia di halaman ini segera.',
     en: 'We are gathering and curating photos of our facilities and hospital activities. Gallery content will be available on this page soon.',
   },
-  'galeriPage.video.title': { id: 'Video', en: 'Videos' },
   // Halaman WBS
   'wbsPage.hero.title': {
     id: 'Sistem Pelaporan Pelanggaran (WBS)',
@@ -418,8 +411,8 @@ const messages = {
     en: 'I consent to my data being processed to answer this request (per Indonesia Law No. 27 of 2022 on Personal Data Protection).',
   },
   'contactPage.form.privacyNote': {
-    id: 'Data Anda hanya digunakan untuk merespons pesan ini dan tidak dibagikan kepada pihak lain.',
-    en: 'Your data is used only to respond to this message and is never shared with third parties.',
+    id: 'Data Anda hanya digunakan untuk merespons pesan ini. Formulir ini diproses oleh FormSubmit sebagai penyedia pengiriman email pihak ketiga — lihat Kebijakan Privasi.',
+    en: 'Your data is used only to respond to this message. This form is processed by FormSubmit, a third-party email delivery provider — see our Privacy Policy.',
   },
   'contactPage.form.sending': { id: 'Mengirim…', en: 'Sending…' },
   'contactPage.form.success': {
@@ -464,12 +457,6 @@ const messages = {
     id: 'Kabar dan pengumuman terbaru RS Krakatau Medika akan tayang di halaman ini.',
     en: 'The latest news and announcements from RS Krakatau Medika will be posted on this page.',
   },
-  // Halaman /lelang-pengadaan
-  'lelangPengadaanPage.note.title': { id: 'Pengumuman Lelang', en: 'Tender Notices' },
-  'lelangPengadaanPage.note.body': {
-    id: 'Informasi lelang pengadaan barang dan jasa akan kami tampilkan di halaman ini.',
-    en: 'Tender and procurement announcements will appear on this page.',
-  },
   // Halaman /laporan-keuangan
   'laporanKeuanganPage.note.title': { id: 'Laporan Keuangan', en: 'Financial Reports' },
   'laporanKeuanganPage.note.body': {
@@ -497,6 +484,7 @@ const messages = {
     id: 'Artikel ini belum tersedia dalam Bahasa Inggris.',
     en: 'This article is not yet available in English.',
   },
+  'post.fallbackBadge': { id: 'Belum diterjemahkan', en: 'Not translated' },
   'post.readIn': { id: 'Baca dalam', en: 'Read in' },
   // Skeleton demo
   'demo.hero.eyebrow': { id: 'Demo UI', en: 'UI Demo' },
@@ -586,12 +574,6 @@ const messages = {
     en: 'No news or announcements have been published yet.',
   },
   'kmNews.empty.action': { id: 'Lihat semua berita', en: 'View all news' },
-  'lelangPengadaan.empty.title': { id: 'Belum ada lelang', en: 'No tenders' },
-  'lelangPengadaan.empty.description': {
-    id: 'Belum ada pengumuman lelang yang tersedia.',
-    en: 'No tender announcements are available yet.',
-  },
-  'lelangPengadaan.empty.action': { id: 'Lihat semua lelang', en: 'View all tenders' },
   'laporanKeuangan.empty.title': { id: 'Belum ada laporan', en: 'No reports' },
   'laporanKeuangan.empty.description': {
     id: 'Belum ada laporan keuangan yang tersedia.',

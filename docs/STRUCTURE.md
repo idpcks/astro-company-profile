@@ -319,7 +319,8 @@ Kalau menambah aksi baru di header (mis. pemilih bahasa), masukkan ke klaster ya
 | File | Isi |
 |---|---|
 | `ui.ts` | Kamus teks UI — key flat `"domain.nama"`, object `id` & `en`. Type `UiKeys` di-generate dari object `id`. |
-| `index.ts` | Fungsi inti: `tFactory(lang)` → `t()`, `getLangFromUrl()`, `localePath()`, `alternatePath()`, `localized()` + re-export `ui`, `Lang`, `UiKeys`. |
+| `index.ts` | Fungsi inti: `tFactory(lang)` → `t()`, `getLangFromUrl()`, `localePath()`, `alternatePath()`, `stripBase()`, `localized()`, `createPathHelpers(base)` (factory base-aware, dipakai modul & test base non-root) + re-export `ui`, `localeTags`, `Lang`, `UiKeys`. |
+| `locales.ts` | SOT tag BCP 47 per locale (`localeTags`: `id-ID`, `en-US`) — dipakai hreflang di `BaseLayout`/`LangSwitcher`/`BlogPostLayout` dan i18n sitemap di `astro.config.mjs`. |
 | `utils.ts` | Shim kompatibilitas dengan recipe docs Astro (`useTranslations(lang)`). Implementasi tetap di `index.ts`. |
 
 **Aturan menulis teks (wajib):**
@@ -338,4 +339,4 @@ Isi halaman diekstrak ke `src/components/pages/*Content.astro` (menerima prop `l
 
 **Menambah halaman baru = 3 file:** `components/pages/XContent.astro` (isi), `pages/x.astro` (wrapper id), `pages/[lang]/x.astro` (wrapper en) + key judul/deskripsi di `ui.ts`.
 
-**SEO:** `BaseLayout` menerima `lang` + `alternatePath` dan merender `<link rel="alternate" hreflang>` untuk `id`, `en`, dan `x-default` di `<head>`. `<html lang>` ikut locale aktif. `LangSwitcher.astro` (di Header, klaster aksi) menautkan ke padanan halaman aktif di locale lain — membaca `Astro.url.pathname` sendiri, tanpa props.
+**SEO:** `BaseLayout` menerima `lang` + `alternatePath` dan merender `<link rel="alternate" hreflang>` memakai tag BCP 47 yang sama dengan sitemap (`id-ID`, `en-US`) untuk id, en, dan `x-default` di `<head>` — termasuk halaman artikel (x-default = versi id, atau versi EN bila artikel hanya-EN). `<html lang>` ikut locale aktif. `LangSwitcher.astro` (di Header, klaster aksi) menautkan ke padanan halaman aktif di locale lain — membaca `Astro.url.pathname` (setelah `stripBase()` agar deploy subfolder tetap dikenali), tanpa props.

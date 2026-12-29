@@ -15,7 +15,15 @@
  * alternatePath() menghitung path padanan; hreflang memberi info
  * bahasa target ke browser & mesin pencari.
  */
-import { alternatePath, languages, tFactory, type Lang } from '@/i18n';
+import {
+  alternatePath,
+  getLangFromUrl,
+  languages,
+  localeTags,
+  stripBase,
+  tFactory,
+  type Lang,
+} from '@/i18n';
 import { getPostBySlug } from '@/lib/blog';
 import { ROUTES } from '@/lib/routes';
 
@@ -25,9 +33,11 @@ interface Props {
 
 const { class: className } = Astro.props;
 
-const { pathname } = Astro.url;
-const [, maybeLang] = pathname.split('/');
-const currentLang: Lang = maybeLang in languages ? (maybeLang as Lang) : 'id';
+// Parser path base-aware: buang prefix base dulu (deploy subfolder),
+// baru deteksi locale & segmen rute. Tanpa stripBase, '/rs/en/about'
+// akan terbaca sebagai locale default (segment pertama = 'rs').
+const pathname = stripBase(Astro.url.pathname);
+const currentLang: Lang = getLangFromUrl(Astro.url);
 const targetLang: Lang = currentLang === 'id' ? 'en' : 'id';
 
 const t = tFactory(currentLang);
@@ -53,7 +63,7 @@ if (postSlug) {
 
 <a
   href={href}
-  hreflang={targetLang}
+  hreflang={localeTags[targetLang]}
   aria-label={t('lang.switch.aria')}
   title={languages[targetLang]}
   class:list={['lang-switcher', className]}

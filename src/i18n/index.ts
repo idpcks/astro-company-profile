@@ -16,9 +16,10 @@
  */
 import { ui as dictionary, type UiKeys } from './ui';
 import { stripTrailingSlashes } from '@/lib/url';
+import { localeTags } from './locales';
 
-/** Re-export kamus & tipenya agar konsumen cukup impor dari `index`. */
-export { dictionary as ui };
+/** Re-export kamus, tipenya, & tag locale agar konsumen cukup impor dari `index`. */
+export { dictionary as ui, localeTags };
 export type { UiKeys };
 
 export const languages = {
@@ -31,29 +32,66 @@ export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'id';
 
 /**
- * BASE PATH (subfolder deploy) — pola dari docs Astro: ketika `base`
- * diset di astro.config.mjs, SEMUA URL yang Astro hasilkan otomatis
- * di-prefix, tapi string path yang kita bangun sendiri TIDAK. Karena
- * itu helper di file ini base-aware lewat `basePath` + `stripBase`.
- * Di deploy root / subdomain (base '/'), `basePath` = '' → tak ada
- * perubahan perilaku.
+ * Factory helper path yang base-aware. `rawBase` adalah nilai `base`
+ * Astro (mis. '/', '/rs', '/rs/'). Diekspor terpisah supaya:
+ *  - modul ini memakai `import.meta.env.BASE_URL` (base deploy nyata);
+ *  - test bisa membangun helper dengan base non-root tanpa mengubah env.
+ *
+ * BASE PATH: ketika `base` diset di astro.config.mjs, SEMUA URL yang
+ * Astro hasilkan otomatis di-prefix, tapi string path yang kita bangun
+ * sendiri TIDAK. Karena itu `localePath()`/`alternatePath()` menambah
+ * `basePath`, dan parser path memakai `stripBase()` lebih dulu.
+ * Deploy root / subdomain (base '/') → `basePath` = '' (tanpa perubahan).
  */
-export const basePath = stripTrailingSlashes(import.meta.env.BASE_URL ?? '/');
+export function createPathHelpers(rawBase: string | undefined) {
+  const basePath = stripTrailingSlashes(rawBase ?? '/');
 
-/** Lepas prefix base dari sebuah pathname (defensif — aman dipanggil
- *  meski path tidak berprefix / base kosong). */
-export function stripBase(pathname: string): string {
-  return basePath && pathname.startsWith(basePath)
-    ? pathname.slice(basePath.length) || '/'
-    : pathname;
+  /** Lepas prefix base dari sebuah pathname (defensif — aman dipanggil
+   *  meski path tidak berprefix / base kosong). Butuh batas segmen agar
+   *  '/rs' tidak salah melepas '/rs2/...'. */
+  function stripBase(pathname: string): string {
+    if (!basePath) return pathname;
+    if (pathname === basePath) return '/';
+    if (pathname.startsWith(`${basePath}/`)) return pathname.slice(basePath.length);
+    return pathname;
+  }
+
+  /** Ambil locale dari URL. Kalau path tidak berawalan locale → default. */
+  function getLangFromUrl(url: URL): Lang {
+    const [, maybeLang] = stripBase(url.pathname).split('/');
+    if (maybeLang in languages) return maybeLang as Lang;
+    return defaultLang;
+  }
+
+  /** Path internal sesuai locale (+ base path). "/about" + "en" → "/en/about". */
+  function localePath(path: string, lang: Lang): string {
+    // Base sudah kebablasan? Lepas dulu agar tidak ganda (defensif).
+    const cleaned = stripBase(path);
+    // id = tanpa prefix (lihat astro.config.mjs)
+    if (lang === defaultLang) return `${basePath}${cleaned === '/' ? '/' : cleaned}`;
+    // Hindari prefix ganda kalau path sudah berprefix (defensif)
+    if (cleaned.startsWith(`/${lang}/`) || cleaned === `/${lang}`) return `${basePath}${cleaned}`;
+    const normalized = cleaned === '/' ? '' : cleaned;
+    return `${basePath}/${lang}${normalized}`;
+  }
+
+  /** Path padanan di locale lain — untuk hreflang & tombol ganti bahasa. */
+  function alternatePath(path: string, targetLang: Lang): string {
+    const cleaned = stripBase(path);
+    const [, maybeLang, ...rest] = cleaned.split('/');
+    const isPrefixed = maybeLang in languages;
+    const withoutLang = isPrefixed ? `/${rest.join('/')}` : cleaned;
+    // Root home direpresentasikan "/" (bukan "") supaya localePath
+    // untuk defaultLang (id, tanpa prefix) menghasilkan "/"—bukan kosong.
+    return localePath(withoutLang === '/' ? '/' : withoutLang, targetLang);
+  }
+
+  return { basePath, stripBase, getLangFromUrl, localePath, alternatePath } as const;
 }
 
-/** Ambil locale dari URL. Kalau path tidak berawalan locale → default. */
-export function getLangFromUrl(url: URL): Lang {
-  const [, maybeLang] = stripBase(url.pathname).split('/');
-  if (maybeLang in languages) return maybeLang as Lang;
-  return defaultLang;
-}
+const defaultHelpers = createPathHelpers(import.meta.env.BASE_URL);
+
+export const { basePath, stripBase, getLangFromUrl, localePath, alternatePath } = defaultHelpers;
 
 /** Fungsi terjemahan untuk satu halaman — dipanggil sekali di frontmatter. */
 export function tFactory(lang: Lang) {
@@ -63,29 +101,6 @@ export function tFactory(lang: Lang) {
     // tidak pernah merender "undefined".
     return translations[key] ?? dictionary[defaultLang][key] ?? key;
   };
-}
-
-/** Path internal sesuai locale (+ base path). "/about" + "en" → "/en/about". */
-export function localePath(path: string, lang: Lang): string {
-  // Base sudah kebablasan? Lepas dulu agar tidak ganda (defensif).
-  const cleaned = stripBase(path);
-  // id = tanpa prefix (lihat astro.config.mjs)
-  if (lang === defaultLang) return `${basePath}${cleaned === '/' ? '/' : cleaned}`;
-  // Hindari prefix ganda kalau path sudah berprefix (defensif)
-  if (cleaned.startsWith(`/${lang}/`) || cleaned === `/${lang}`) return `${basePath}${cleaned}`;
-  const normalized = cleaned === '/' ? '' : cleaned;
-  return `${basePath}/${lang}${normalized}`;
-}
-
-/** Path padanan di locale lain — untuk hreflang & tombol ganti bahasa. */
-export function alternatePath(path: string, targetLang: Lang): string {
-  const cleaned = stripBase(path);
-  const [, maybeLang, ...rest] = cleaned.split('/');
-  const isPrefixed = maybeLang in languages;
-  const withoutLang = isPrefixed ? `/${rest.join('/')}` : cleaned;
-  // Root home direpresentasikan "/" (bukan "") supaya localePath
-  // untuk defaultLang (id, tanpa prefix) menghasilkan "/"—bukan kosong.
-  return localePath(withoutLang === '/' ? '/' : withoutLang, targetLang);
 }
 
 /**

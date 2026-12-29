@@ -40,7 +40,10 @@ const API_TIMEOUT_MS = 10_000;
  * cukup dengan mengubah URL di baris ini.
  */
 export const API_ENDPOINTS = {
-  contact: `https://formsubmit.co/ajax/mail.idpcks@gmail.com`,
+  // Default FormSubmit; bisa dioverride lewat env PUBLIC_CONTACT_ENDPOINT
+  // bila backend kontak sendiri (Astro Actions/API) sudah tersedia.
+  contact:
+    import.meta.env.PUBLIC_CONTACT_ENDPOINT || `https://formsubmit.co/ajax/mail.idpcks@gmail.com`,
   /**
    * Daftar artikel blog (cadangan loader src/loaders/blog.ts). Berjalan pada
    * BUILD TIME (Node) → wajib absolute via `resolveApiUrl()` + `PUBLIC_API_URL`.

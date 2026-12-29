@@ -10,9 +10,10 @@
  * berlaku. Thumbnail dirender SiteImage (komponen lain, tanpa scope id)
  * → gaya img wajib :global() — gotcha yang sama seperti cover artikel.
  */
+import Badge from '@/components/ui/Badge.astro';
 import PostMeta from '@/components/blog/PostMeta.astro';
 import SiteImage from '@/components/ui/SiteImage.astro';
-import type { Lang } from '@/i18n';
+import { tFactory, type Lang } from '@/i18n';
 import type { NormalizedPost } from '@/lib/blog';
 
 interface Props {
@@ -21,7 +22,8 @@ interface Props {
 }
 
 const { post, lang = 'id' } = Astro.props;
-const { title, pubDate, author, url, image } = post;
+const { title, pubDate, author, url, image, isFallback } = post;
+const t = tFactory(lang);
 ---
 
 <a class="related-card" href={url}>
@@ -39,6 +41,7 @@ const { title, pubDate, author, url, image } = post;
   }
   <span class="related-card__body">
     <span class="related-card__title">{title}</span>
+    {isFallback && <Badge variant="accent">{t('post.fallbackBadge')}</Badge>}
     <PostMeta pubDate={pubDate} author={author} lang={lang} class="related-card__meta" />
   </span>
 </a>

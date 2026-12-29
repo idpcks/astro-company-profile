@@ -9,7 +9,7 @@ import Badge from '@/components/ui/Badge.astro';
 import PostMeta from '@/components/blog/PostMeta.astro';
 import SiteImage from '@/components/ui/SiteImage.astro';
 import Card from '@/components/ui/Card.astro';
-import type { Lang } from '@/i18n';
+import { tFactory, type Lang } from '@/i18n';
 import type { NormalizedPost } from '@/lib/blog';
 
 interface Props {
@@ -18,7 +18,8 @@ interface Props {
 }
 
 const { post, lang = 'id' } = Astro.props;
-const { title, description, tags, pubDate, author, url, image } = post;
+const { title, description, tags, pubDate, author, url, image, isFallback } = post;
+const t = tFactory(lang);
 ---
 
 <Card href={url} class="post-card">
@@ -36,8 +37,9 @@ const { title, description, tags, pubDate, author, url, image } = post;
   }
 
   {
-    tags.length > 0 && (
+    (isFallback || tags.length > 0) && (
       <div class="post-card__tags">
+        {isFallback && <Badge variant="accent">{t('post.fallbackBadge')}</Badge>}
         {tags.slice(0, 2).map((tag) => (
           <Badge variant="neutral">{tag}</Badge>
         ))}

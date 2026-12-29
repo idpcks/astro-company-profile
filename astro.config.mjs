@@ -4,6 +4,7 @@ import icon from 'astro-icon';
 import Compress from '@playform/compress';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
+import { localeTags } from './src/i18n/locales.ts';
 
 // .env / .env.development / .env.production - lihat file .env.example.
 // loadEnv memberi prioritas ke variabel di shell, lalu file env.
@@ -12,6 +13,9 @@ const { ASTRO_SITE, ASTRO_BASE } = loadEnv(
   process.cwd(),
   ''
 );
+
+// Prefix base tanpa garis miring di akhir: '' (root) atau '/rs'.
+const BASE_PREFIX = (ASTRO_BASE || '/').replace(/\/+$/, '');
 
 // https://astro.build/config
 export default defineConfig({
@@ -23,6 +27,13 @@ export default defineConfig({
   // nge-prefix SEMUA aset & route; link internal custom dilewati via
   // basePath()/stripBase() di src/i18n/index.ts supaya ikut base.
   base: ASTRO_BASE || '/',
+  // /lelang-pengadaan sudah dilebur ke /kemitraan#lelang-pengadaan
+  // (bagian halaman Kemitraan & Pengadaan). Redirect statis menjaga URL lama;
+  // target ikut BASE_PREFIX karena Astro tidak mem-prefix base ke tujuan redirect.
+  redirects: {
+    '/lelang-pengadaan': `${BASE_PREFIX}/kemitraan#lelang-pengadaan`,
+    '/en/lelang-pengadaan': `${BASE_PREFIX}/en/kemitraan#lelang-pengadaan`,
+  },
   server: {
     host: true,
   },
@@ -66,9 +77,11 @@ export default defineConfig({
       // defaultLocale = locale tanpa prefix di URL (id).
       i18n: {
         defaultLocale: 'id',
+        // Tag BCP 47 dari satu sumber yang sama dengan hreflang di <head>
+        // (src/i18n/locales.ts) — format halaman & sitemap tidak bisa beda.
         locales: {
-          id: 'id-ID',
-          en: 'en-US',
+          id: localeTags.id,
+          en: localeTags.en,
         },
       },
       // Halaman noindex (error, demo internal) tidak layak di sitemap.
