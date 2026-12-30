@@ -45,6 +45,43 @@ untuk fetch build-time).
 | `bun check:astro` | `astro check` |
 | `bun astro ...` | CLI Astro lainnya (mis. `astro add`) |
 
+## Docker (opsional)
+
+Butuh Docker + Docker Compose v2. `compose.yaml` adalah konfigurasi produksi
+(build situs statis → Nginx), `compose.override.yaml` otomatis aktif untuk
+development (`bun run dev` + Compose Watch).
+
+Compose memakai dua network:
+
+- `companyweb_internal` — network milik project ini (dibuat otomatis oleh Compose,
+  dipakai untuk koneksi antar-service internal).
+- `caddy_proxy` — network milik container Caddy (`external: true`, nama network
+  `proxy`). Kalau belum ada, buat dulu:
+
+```bash
+docker network create proxy
+```
+
+| Command | Aksi |
+| :--- | :--- |
+| `docker compose watch` | Development — dev server di `localhost:4321`, sync file otomatis |
+| `docker compose -f compose.yaml up -d --build` | Produksi — app di `companyweb_internal` + `proxy`, di-proxy Caddy |
+| `docker compose -f compose.yaml down` | Hentikan stack produksi |
+
+Di produksi, service `company-web` tidak membuka port ke host. Service join ke
+`companyweb_internal` (network project) dan `caddy_proxy` (network Caddy yang
+bernama `proxy`). Arahkan Caddy ke service `company-web:80`:
+
+```caddyfile
+example.com {
+    reverse_proxy company-web:80
+}
+```
+
+Variabel env opsional: `DEV_PORT` (default `4321`), `ASTRO_SITE` (isi URL
+domain produksi saat build), dan `ASTRO_BASE` (mis. `/rs` → situs produksi
+dilayani di `/rs/`).
+
 ## Kualitas Kode
 
 - **Unit test** — `bun test` (berkas di `tests/`), coverage via

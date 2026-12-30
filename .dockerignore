@@ -1,0 +1,21 @@
+# Dependensi & hasil build (dibuat ulang di dalam image)
+node_modules
+dist
+.astro
+coverage
+.scannerwork
+
+# Git & tooling lokal
+.git
+.gitignore
+.github
+.freebuff
+.vscode
+.idea
+.DS_Store
+preview.png
+
+# File environment lokal — jangan masuk build context
+.env
+.env.*
+!.env.example

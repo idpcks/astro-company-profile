@@ -1,0 +1,36 @@
+name: company-profile
+
+services:
+  company-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        ASTRO_SITE: ${ASTRO_SITE:-http://localhost}
+        ASTRO_BASE: ${ASTRO_BASE:-/}
+    image: company-web:local
+    # Tanpa ports: hanya bisa diakses lewat network Caddy (`proxy`).
+    # Network internal milik project ini dipakai untuk koneksi
+    # antar-service internal (mis. backend nanti).
+    networks:
+      - companyweb_internal
+      - caddy_proxy
+    restart: unless-stopped
+    healthcheck:
+      # URL ikut ASTRO_BASE (root '/' → http://127.0.0.1//, '/rs' → /rs/).
+      test: ["CMD-SHELL", "wget -q --spider \"http://127.0.0.1${ASTRO_BASE:-/}/\" || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+networks:
+  # Network milik project ini (dibuat & dikelola Compose).
+  companyweb_internal:
+    driver: bridge
+  # Network milik Caddy (harus sudah ada; tidak dibuat oleh project ini).
+  caddy_proxy:
+    external: true
+    name: proxy
+  

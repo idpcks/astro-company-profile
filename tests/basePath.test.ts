@@ -43,6 +43,26 @@ describe('createPathHelpers dengan base non-root (/rs)', () => {
   });
 });
 
+describe('createPathHelpers dengan base bertingkat (/web/proyek)', () => {
+  const h = createPathHelpers('/web/proyek');
+
+  test('stripBase dan localePath mendukung beberapa segmen', () => {
+    expect(h.basePath).toBe('/web/proyek');
+    expect(h.stripBase('/web/proyek/en/blog/slug')).toBe('/en/blog/slug');
+    expect(h.stripBase('/web/proyek')).toBe('/');
+    expect(h.stripBase('/web/proyek2/about')).toBe('/web/proyek2/about');
+    expect(h.localePath('/about', 'en')).toBe('/web/proyek/en/about');
+    expect(h.localePath('/', 'id')).toBe('/web/proyek/');
+  });
+
+  test('getLangFromUrl dan alternatePath tetap benar', () => {
+    expect(h.getLangFromUrl(new URL('https://example.com/web/proyek/en/faq'))).toBe('en');
+    expect(h.getLangFromUrl(new URL('https://example.com/web/proyek/faq'))).toBe('id');
+    expect(h.alternatePath('/web/proyek/faq', 'en')).toBe('/web/proyek/en/faq');
+    expect(h.alternatePath('/web/proyek/en/faq', 'id')).toBe('/web/proyek/faq');
+  });
+});
+
 describe('createPathHelpers dengan base root', () => {
   const h = createPathHelpers('/');
 

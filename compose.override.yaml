@@ -1,0 +1,40 @@
+# Development override — otomatis dimuat oleh `docker compose` biasa.
+# Untuk menjalankan versi produksi: docker compose -f compose.yaml up -d --build
+services:
+  company-web:
+    build:
+      target: dev
+    image: company-web:dev
+    ports: !override
+      - "${DEV_PORT:-4321}:4321"
+    environment:
+      ASTRO_SITE: http://localhost:${DEV_PORT:-4321}
+      ASTRO_BASE: ${ASTRO_BASE:-/}
+    restart: "no"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:4321${ASTRO_BASE:-/}').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: sync+restart
+          path: ./astro.config.mjs
+          target: /app/astro.config.mjs
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: bun.lock
