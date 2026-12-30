@@ -114,6 +114,7 @@ dilayani di `/rs/`).
 │   ├── styles/          # design tokens & global CSS
 │   └── content.config.ts # definisi koleksi
 ├── docs/STRUCTURE.md    # arsitektur lengkap, konvensi & aturan modul
+├── docs/DEPLOYMENT.md   # panduan deploy Docker + Caddy (root/subpath)
 └── astro.config.mjs     # site/base dari env, i18n, sitemap, kompresi
 ```
 
@@ -121,6 +122,8 @@ dilayani di `/rs/`).
 
 - `docs/STRUCTURE.md` — peta modul, Single Source of Truth, aturan routing
   & fetch, konvensi bilingual.
+- `docs/DEPLOYMENT.md` — panduan deploy Docker Compose + Caddy, termasuk
+  deploy di subpath subdomain bersama dan update di VPS.
 - `AGENTS.md` — alur pengembangan & perintah dev server.
 
 ## Lisensi
