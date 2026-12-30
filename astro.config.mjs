@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
-import Compress from '@playform/compress';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import { localeTags } from './src/i18n/locales.ts';
@@ -64,14 +63,6 @@ export default defineConfig({
   },
   integrations: [
     icon(),
-    Compress({
-      HTML: true,
-      CSS: true,
-      JavaScript: true,
-      SVG: true,
-      JSON: true,
-      Image: true,
-    }),
     sitemap({
       // Hreflang alternates antar locale di setiap URL (SEO i18n).
       // defaultLocale = locale tanpa prefix di URL (id).

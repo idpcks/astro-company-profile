@@ -160,7 +160,7 @@ Seluruh data mengikuti prinsip **Single Source of Truth (SOT)** di `src/data/` â
 ### 5.9 Kinerja (Non-fungsional kunci)
 - Optimasi gambar via `SiteImage`/Astro Image; **Critical CSS inline** (`inlineStylesheets: 'always'`) â€” satu request render-blocking.
 - **Prefetch selektif** (hanya link bertanda `data-astro-prefetch`).
-- **Kompresi build-time** (`@playform/compress`: HTML/CSS/JS/SVG/JSON/Image).
+- **Kompresi bawaan Astro/Vite**: HTML (`compressHTML`), CSS & JS diminifikasi saat build; gambar dioptimasi lewat `astro:assets`/`SiteImage`.
 - View Transition (ClientRouter) untuk navigasi antar halaman.
 
 ---
@@ -176,7 +176,7 @@ Seluruh data mengikuti prinsip **Single Source of Truth (SOT)** di `src/data/` â
 | Styling | CSS vanilla + design tokens (`src/styles/tokens.css`, `global.css`) |
 | Konten | Content Collections (`src/content.config.ts`) |
 | Routing | File-based + dynamic `[lang]`, `[slug]` |
-| Integrasi | `@astrojs/sitemap`, `@playform/compress`, web-vitals (PhotoSwipe masih terpasang untuk galeri asli nanti) |
+| Integrasi | `@astrojs/sitemap`, web-vitals (PhotoSwipe masih terpasang untuk galeri asli nanti) |
 
 ### Elemen arsitektur penting
 - **Komposisi halaman:** `pages/` hanya wrapper tipis; isi di `components/pages/*Content.astro`.
